@@ -10,7 +10,8 @@
 (function (App) {
   "use strict";
   var C = window.CONTENT, state = App.state, icon = App.icon, $ = App.$, $$ = App.$$;
-  var SHOW = /[?&]demo\b/.test(location.search) || /#demo\b/.test(location.hash);
+  // also on in a preview from the module editor (index.html?preview), so the author can skip ahead
+  var SHOW = /[?&]demo\b/.test(location.search) || /#demo\b/.test(location.hash) || !!window.IMOAH_PREVIEW;
   if (SHOW) { state.demo = true; App.save(); }
 
   function ensureStarted() {
@@ -46,9 +47,9 @@
   var STEPS = [
     { label: "Pre-survey", done: function () { return state.preDone; }, go: "modules",
       run: function () { ensureStarted(); App.ensureDesign(); fillSurvey("pre"); state.preDone = true; } },
-    { label: "All five modules", done: function () { return App.keysCollected() >= App.keysTotal(); }, go: "modules",
+    { label: "All modules", done: function () { return App.allKeys() >= App.MODULES.length; }, go: "modules",
       run: function () {
-        C.modules.forEach(function (m) {
+        App.MODULES.forEach(function (m) {
           state.keys[m.id] = true;
           if (state.missionDone[m.id]) return;
           state.missionDone[m.id] = true;
@@ -83,14 +84,26 @@
       run: function () { fillSurvey("post"); state.postDone = true; } }
   ];
 
-  function fillUpTo(n) {
+  function fillUpTo(n, quiet) {
     for (var i = 0; i <= n; i++) if (!STEPS[i].done()) STEPS[i].run();
     App.save();
+    if (quiet) return;
     App.go(STEPS[n].go);
     $("#demoBar").classList.add("min");   // fold away so the toolbar doesn't cover the page you jumped to
     draw();
     App.toast("Demo: filled up to “" + STEPS[n].label + "”.", "zap");
   }
+
+  // Preview from the module editor: index.html?preview=<module id> opens that module straight away
+  App.previewStart = function () {
+    if (!window.IMOAH_PREVIEW) return;
+    var id = (location.search.match(/[?&]preview=([\w-]+)/) || [])[1];
+    var m = id && C.modules.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    fillUpTo(0, true);   // the pre-survey gate, filled with sample answers
+    App.go("module-detail", m.id);
+    $("#demoBar").classList.add("min"); draw();
+  };
 
   function draw() {
     var bar = $("#demoBar"); if (!bar) return;
@@ -115,7 +128,7 @@
   App.demoActive = SHOW;
   if (SHOW) document.addEventListener("DOMContentLoaded", function () {
     var bar = document.createElement("aside");
-    bar.id = "demoBar"; bar.className = "demo-bar"; bar.setAttribute("aria-label", "Demo mode");
+    bar.id = "demoBar"; bar.className = "demo-bar" + (window.IMOAH_PREVIEW ? " min" : ""); bar.setAttribute("aria-label", "Demo mode");
     document.body.appendChild(bar);
     draw();
     // keep the ticks current while you click through the app normally

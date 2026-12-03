@@ -14,22 +14,22 @@
   App.statsHTML = function () {
     return '<div class="stats">' +
       App.statTile("star", state.points, "points", "gold") +
-      App.statTile("key-round", App.keysCollected() + '<small>/' + App.keysTotal() + '</small>', "keys", "orange") +
+      App.statTile("key-round", App.allKeys() + '<small>/' + App.MODULES.length + '</small>', "keys", "orange") +
       App.statTile("flame", state.maxStreak, "best streak", "red") +
     '</div>';
   };
 
   App.keyringHTML = function (mini) {
-    var slots = C.modules.map(function (m) {
-      var got = !!state.keys[m.id];
+    var slots = App.MODULES.map(function (m) {
+      var got = !!state.keys[m.id], bonus = !App.isMandatory(m);
       var locked = !App.isUnlocked(m) && !got;
-      return '<div class="keyslot' + (got ? " got" : "") + (locked ? " locked" : "") + '" title="Module ' + m.number + ': ' + m.key.name + '">' +
+      return '<div class="keyslot' + (got ? " got" : "") + (locked ? " locked" : "") + (bonus ? " bonus" : "") + '" title="Module ' + m.number + ': ' + m.key.name + (bonus ? " (bonus key)" : "") + '">' +
         '<span class="kic">' + icon(got ? "key-round" : (locked ? "lock" : "lock-open")) + '</span>' +
-        (mini ? '' : '<span class="klabel">' + m.key.name + '</span>') + '</div>';
+        (mini ? '' : '<span class="klabel">' + m.key.name + (bonus ? '<small>bonus</small>' : '') + '</span>') + '</div>';
     }).join("");
     if (mini) return '<div class="kr-slots mini">' + slots + '</div>';
-    return '<div class="keyring"><div class="kr-head">' + icon("key-round") + ' Your keyring <span>one key per module – collect all ' +
-      App.keysTotal() + ' to open the company gate</span></div><div class="kr-slots">' + slots + '</div></div>';
+    return '<div class="keyring"><div class="kr-head">' + icon("key-round") + ' Your keyring <span>one key per module – ' +
+      App.gateKeysText() + ' open the company gate</span></div><div class="kr-slots">' + slots + '</div></div>';
   };
 
   // Loot value / company damage: a 0–100 % scale of how far the attacks got (no amounts)

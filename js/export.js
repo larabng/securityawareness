@@ -82,7 +82,8 @@
     rows.push(["season", C.config.season]);
     rows.push(["points", state.points]);
     rows.push(["max_streak", state.maxStreak]);
-    rows.push(["keys_collected", App.keysCollected() + "/" + App.keysTotal()]);
+    rows.push(["keys_collected", App.allKeys() + "/" + App.MODULES.length]);
+    rows.push(["keys_mandatory", App.keysCollected() + "/" + App.keysTotal()]);   // the keys the company gate needs
     rows.push(["modules_done", Object.keys(state.missionDone).length]);
     rows.push(["pre_done", state.preDone ? "1" : "0"]);
     rows.push(["post_done", state.postDone ? "1" : "0"]);
@@ -91,7 +92,8 @@
     compareRows().forEach(function (r) { rows.push(r); });
     surveyRows("pre").forEach(function (r) { rows.push(r); });
     surveyRows("post").forEach(function (r) { rows.push(r); });
-    C.modules.forEach(function (m) {
+    App.MODULES.forEach(function (m) {
+      rows.push(["mod_mandatory_" + m.id, App.isMandatory(m) ? "1" : "0"]);
       rows.push(["mod_done_" + m.id, state.missionDone[m.id] ? "1" : "0"]);
       rows.push(["mod_key_" + m.id, state.keys[m.id] ? "1" : "0"]);
       rows.push(["mod_hints_" + m.id, state.hints[m.id] || 0]);

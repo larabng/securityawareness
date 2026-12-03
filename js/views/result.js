@@ -21,7 +21,7 @@
     var sec = $("#result");
     var defSafe = Object.keys(state.defense).filter(function (k) { return state.defense[k].correct || state.defense[k].acceptable; }).length;
     var defPct = Math.round(defSafe / INBOX.length * 100);
-    var totalKeys = App.keysTotal(), keysGot = App.keysCollected(), gateOpen = keysGot >= totalKeys;
+    var totalKeys = App.keysTotal(), keysGot = App.keysCollected(), gateOpen = App.gateOpen();
 
     // Team leaderboard: own team uses real points, others are demo values
     var rows = C.config.teams.map(function (t) {
@@ -31,7 +31,7 @@
     var maxScore = Math.max.apply(null, rows.map(function (r) { return r.score; })) || 1;
     var top = rows.slice(0, C.config.topTeamsVisible);
 
-    var badges = C.modules.map(function (m) {
+    var badges = App.MODULES.map(function (m) {
       var got = state.missionDone[m.id];
       return '<div class="badge-tile' + (got ? " got" : "") + '"><span class="ico-tile' + (got ? " gold" : "") + '">' + icon(got ? m.badge.icon : "lock") + '</span>' +
         '<div><b>' + m.badge.name + '</b><small>' + (got ? "Module " + m.number + " completed" : "Not earned yet") + '</small></div></div>';
@@ -46,7 +46,9 @@
           '<div class="company-gate ' + (gateOpen ? "open" : "closed") + '">' +
             '<div class="cg-doors"><div class="cg-door l"></div><div class="cg-door r"></div><span class="cg-icon">' + icon(gateOpen ? "door-open" : "door-closed") + '</span></div>' +
             '<div class="cg-text"><h3>' + (gateOpen ? "Company gate unlocked" : "Company gate still closed") + '</h3>' +
-              '<p class="note">You collected <b>' + keysGot + ' / ' + totalKeys + '</b> keys. ' + (gateOpen ? "With every key, you have seen through every weakness." : "Collect a key from every module to open the gate.") + '</p>' +
+              '<p class="note">You collected <b>' + keysGot + ' / ' + totalKeys + '</b> ' + (App.optionalCount() ? "mandatory " : "") + 'keys' +
+                (App.optionalCount() ? ' and ' + (App.allKeys() - keysGot) + ' / ' + App.optionalCount() + ' bonus keys' : '') + '. ' +
+                (gateOpen ? "With every key, you have seen through every weakness." : "Collect " + App.gateKeysText() + " to open the gate.") + '</p>' +
               App.keyringHTML(true) +
             '</div>' +
           '</div>' +

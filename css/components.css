@@ -145,7 +145,7 @@
 .kr-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
 .kr-head .i { color: var(--mp-orange); }
 .kr-head span { font-weight: 400; color: var(--on-dark-soft); }
-.kr-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.kr-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .keyslot {
   display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
   border: 1px dashed rgba(255, 255, 255, .16); color: var(--on-dark-soft); background: rgba(255, 255, 255, .02);
@@ -160,6 +160,11 @@
 }
 .keyslot.got .i { color: var(--mp-orange); animation: keypop .5s ease; }
 .keyslot.locked { opacity: .5; }
+/* bonus key of an optional module: not needed for the company gate */
+.keyslot.bonus { border-color: rgba(90, 169, 255, .3); }
+.keyslot.bonus.got { border-color: rgba(90, 169, 255, .55); background: linear-gradient(135deg, rgba(90, 169, 255, .16), rgba(90, 169, 255, .04)); box-shadow: 0 0 22px rgba(90, 169, 255, .14); }
+.keyslot.bonus.got .i { color: var(--sky); }
+.keyslot .klabel small { display: block; font-size: 11px; font-weight: 500; color: var(--on-dark-soft); text-transform: uppercase; letter-spacing: .06em; }
 .kr-slots.mini { display: flex; gap: 8px; margin-top: 12px; }
 .kr-slots.mini .keyslot { padding: 9px; }
 @keyframes keypop { 0% { transform: scale(.4) rotate(-20deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
@@ -225,3 +230,11 @@
 .demo-row .demo-link { justify-content: center; margin: 0; }
 .demo-body small { display: block; margin-top: 8px; color: var(--on-dark-soft); font-size: 11px; }
 @media print { .demo-bar { display: none; } }
+
+/* ---------- Preview bar (index.html?preview from the module editor) ---------- */
+.preview-bar {
+  position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px 24px; background: #FFF4E2; color: #6B3F00; border-bottom: 1px solid #F3C98B; font-size: 14px;
+}
+.preview-bar b { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.preview-bar a { margin-left: auto; color: var(--mp-blue); font-weight: 600; }

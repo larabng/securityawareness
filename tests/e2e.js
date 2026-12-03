@@ -4,13 +4,14 @@
    code) and the CSV export.
 
    Setup once:   npm install            (installs puppeteer-core only)
-   Run:          python3 -m http.server 8000   (in the project folder)
-                 npm test
-   Options:      BASE_URL=http://localhost:8000  CHROME_PATH=/path/to/chrome
+   Run:          npm test               (serves the project folder itself, see tests/serve.js)
+   Options:      BASE_URL=http://localhost:8000  (test a running server instead)
+                 CHROME_PATH=/path/to/chrome
    ========================================================================= */
 const puppeteer = require("puppeteer-core");
+const serve = require("./serve");
 
-const BASE_URL = process.env.BASE_URL || "http://localhost:8000";
+let BASE_URL = process.env.BASE_URL;
 const CHROME_PATH = process.env.CHROME_PATH || {
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   win32: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
@@ -25,6 +26,8 @@ function check(name, ok, detail) {
 }
 
 (async () => {
+  const server = BASE_URL ? null : await serve();
+  if (server) BASE_URL = server.url;
   const browser = await puppeteer.launch({ executablePath: CHROME_PATH, headless: "new" });
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 900 });

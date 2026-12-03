@@ -19,8 +19,9 @@
       }).join('<span class="step-sep"></span>') + '</div>';
     }
     function head(suffix) {
-      return '<div class="mod-head"><span class="ico-tile acc-' + m.number + '">' + icon(m.icon) + '</span><div>' +
-        '<div class="eyebrow">Module ' + m.number + ' · ' + App.DIFF_LABEL[m.difficulty || "medium"] + ' · reward: ' + m.key.name + '</div>' +
+      return '<div class="mod-head"><span class="ico-tile ' + App.accClass(m) + '">' + icon(m.icon) + '</span><div>' +
+        '<div class="eyebrow">Module ' + m.number + ' · ' + App.DIFF_LABEL[m.difficulty || "medium"] + (App.isMandatory(m) ? '' : ' · optional') +
+          ' · reward: ' + m.key.name + '</div>' +
         '<h2>' + m.title + (suffix || "") + '</h2></div></div>';
     }
 
@@ -31,7 +32,7 @@
             ? '<iframe src="' + v.url + '" allowfullscreen></iframe>'
             : '<video controls playsinline preload="metadata" src="' + v.url + '"></video>')
         : '<div class="placeholder">' + icon("video") + '<p>Expert video to follow<br><span class="note">' + v.expert + ' · ' + v.duration + '</span></p></div>';
-      var pts = v.points.map(function (p) { return '<li><b>' + p[0] + '</b> ' + p[1] + '</li>'; }).join("");
+      var pts = (v.points || []).map(function (p) { return '<li><b>' + p[0] + '</b> ' + p[1] + '</li>'; }).join("");
       sec.innerHTML = '<div class="wrap">' + pills() + head() +
         '<div class="video-layout">' +
           '<div class="video-frame">' + media + '</div>' +

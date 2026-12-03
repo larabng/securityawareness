@@ -12,5 +12,14 @@ CONTENT.config = {
   company: "TalentBridge Ltd (fictional staffing agency)",
   season: "HS26 · Round 1",
   topTeamsVisible: 3,
-  teams: ["Team Firewall", "Team Patch", "Team Bitlocker", "Team Captcha", "Team Sandbox", "Team Honeypot"]
+  teams: ["Team Firewall", "Team Patch", "Team Bitlocker", "Team Captcha", "Team Sandbox", "Team Honeypot"],
+
+  // Module editor (editor.html): where "Publish" saves the modules – the GitHub repository
+  // behind the site. The access token is entered in the editor and never stored in this file.
+  editor: {
+    repo: "larabng/securityawareness",
+    branch: "main",
+    path: "content/modules.js",
+    site: "https://larabng.github.io/securityawareness/"
+  }
 };

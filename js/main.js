@@ -21,7 +21,7 @@
   App.updateProgress = function () {
     var steps = {
       "survey-pre": state.preDone,
-      "modules": App.keysCollected() >= App.keysTotal(),
+      "modules": App.gateOpen(),
       "team": App.teamDone(),
       "defense": App.defenseDone(),
       "survey-post": state.postDone
@@ -55,5 +55,6 @@
     App.ensureDesign();
     buildNav();
     App.go("start");
+    if (App.previewStart) App.previewStart();
   });
 })(window.App);

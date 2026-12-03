@@ -29,9 +29,9 @@
   App.views.team = function () {
     var sec = $("#team");
     if (!state.preDone) { sec.innerHTML = App.preGateHTML(); return; }
-    if (App.keysCollected() < App.keysTotal()) {
+    if (!App.gateOpen()) {
       sec.innerHTML = App.gateHTML("door-closed", "The company gate is still closed",
-        "Collect all " + App.keysTotal() + " keys in the modules – the team mission waits behind the gate.", "Go to the modules", "modules");
+        "Collect " + App.gateKeysText() + " in the modules – the team mission waits behind the gate.", "Go to the modules", "modules");
       return;
     }
     var tm = state.teamMission;

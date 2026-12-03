@@ -21,8 +21,10 @@ action. No real tools, templates or attack instructions are taught on purpose
 - **Final survey** after the team mission and the defense level: the same self-assessment and attitude questions, 8 new parallel situations, feedback
 - **Team leaderboard** (only top 3 visible) and a personal evaluation
 - **CSV export** of all answers for the test facilitator
+- **Module editor** (`editor.html`): create, change, hide and delete modules in the browser and publish them – no code needed
 
 All five modules are playable; module 5 (Ransomware) opens once 4 keys are collected. All five modules have an expert video.
+More modules can be added with the module editor (see "Module editor" below).
 
 ## View locally
 
@@ -41,7 +43,7 @@ All texts live in `content/` – plain data files, no code needed:
 
 - `content/config.js` – title, company, season, teams
 - `content/surveys.js` – pre/post surveys, parallel scenarios, feedback
-- `content/modules.js` – modules (videos, missions, reveals, keys, badges)
+- `content/modules.js` – modules (videos, missions, reveals, keys, badges) – easiest with the **module editor** (`editor.html`)
 - `content/defense.js` – the defense inbox
 - `content/team.js` – the team mission: rounds, clue cards, questions, decisions
 
@@ -52,8 +54,11 @@ In `content/modules.js`, fill in `video.url` for the module:
 - YouTube: `url: "https://www.youtube.com/embed/VIDEO_ID"`
 - own file: put the video e.g. at `media/modul1.mp4` and set `url: "media/modul1.mp4"`
 
-### Unlock a module
-Set `available: true` on the module.
+### Hide a module, mandatory or optional
+- `available: false` hides a module from participants (it no longer counts for the company gate).
+- `mandatory: true` – its key is needed to open the company gate. `mandatory: false` – an optional module: it gives a
+  bonus key, badge and points, but the gate opens without it.
+- `requiresKeys: 4` – the module stays locked until 4 keys are collected (any key counts, bonus keys too).
 
 ## Team mission (workshop)
 
@@ -82,16 +87,59 @@ duration plus a checksum, so typos are caught (`js/core/team.js`). QR codes are 
 ## Demo mode (presentations and testing)
 
 Open the app with `?demo`, e.g. `https://larabng.github.io/securityawareness/?demo`. A toolbar at the bottom left
-fills the steps up to a chosen point with sample answers – pre-survey, all five modules, a team mission result,
+fills the steps up to a chosen point with sample answers – pre-survey, all modules, a team mission result,
 the defense level, the final survey – so you can jump straight to any part. Each button also completes the steps
 before it; **New run** starts over. The toolbar folds away after a jump (click **Demo mode** to open it again).
 
-Typical presentation setup: one window filled up to **All five modules** (team mission and defense still open to
+Typical presentation setup: one window filled up to **All modules** (team mission and defense still open to
 show live) and one filled up to **Final survey** (shows the evaluation). Without `?demo` in the address the toolbar
 is hidden, so you can present the prepared run without it.
 
 A run filled this way is marked as a demo: the export contains `demo_run = 1`, and `tools/merge_results.py` leaves
 demo runs out (add `--include-demo` to keep them). Participants never see the toolbar unless they use `?demo`.
+
+## Module editor (for ManpowerGroup)
+
+`editor.html` (e.g. `https://larabng.github.io/securityawareness/editor.html`) lets ManpowerGroup look after the
+modules without touching code. It is not linked from the training, so participants don't come across it.
+
+- **Create, change, duplicate, hide, reorder and delete** modules: title, icon, difficulty, video link, the hacker
+  mission (steps, options with Strongest / Medium / Weak and feedback), reveal, key and badge.
+- **Mandatory or optional:** every module gives a key, and only when it is played through. Mandatory keys open the
+  company gate; optional modules give a bonus key that the gate does not need.
+- **Checks before publishing:** empty fields, exactly one Strongest option per step, plain text only (no HTML), and
+  hints for real-looking links or a missing video. A hidden module may be unfinished. Before publishing, a short
+  checklist asks for the guardrail ("you learn the mechanism, not the instructions", fictional company).
+- **Preview:** plays the unpublished changes in the real app (`index.html?preview`), in a separate run marked as a
+  demo – only in this browser.
+- **Unpublished changes** stay as a draft in this browser until they are published or discarded.
+
+### How a change gets onto the site
+"Publish" rewrites `content/modules.js` in this GitHub repository, through GitHub's REST API, straight from the
+browser – there is no own server and no database. GitHub Pages then rebuilds the site (about 1 minute; browsers may
+keep the old file for up to 10 minutes). Program code is never changed. Every publish is a commit, so **History** can
+load an older version to restore it, and if two people publish at the same time, GitHub refuses the outdated version
+instead of overwriting the newer one.
+
+### Setting up publishing (once)
+Publishing needs an access token for the repository. The repository owner creates it:
+
+1. GitHub → profile picture → **Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token**.
+2. **Repository access:** only this repository. **Permissions → Contents:** Read and write – nothing else.
+3. Choose an expiry date (e.g. 90 days), then paste the token in the editor under **Settings**.
+
+The token is stored only in that browser (for the tab, or on the device if "Remember" is ticked) – never in the site's
+files. Whoever holds it can change the modules, so treat it like a password. Without a token, **Download** saves the
+new `modules.js` to upload by hand. Repository, branch and file are set in `content/config.js` (`editor`).
+
+### Limits (prototype)
+- Videos are added as a link (YouTube/Vimeo embed or a file already on the site) – no upload in the editor.
+- Changes are live for every participant right away: don't change mandatory modules during a running test phase.
+  The surveys, the defense level and the team mission are not edited here; a new module is therefore not covered by
+  the pre/post measurement until matching survey situations are added.
+- The token in the browser is fine for a prototype. For regular use, a small server that keeps the token and offers a
+  company login (SSO) would be safer – see the report for this extension.
 
 ## Structure
 
@@ -100,12 +148,14 @@ Vanilla HTML/CSS/JS without a build step. Every script adds its part to one glob
 
 ```
 index.html            Page skeleton, loads styles and scripts
+editor.html           Module editor (for ManpowerGroup, not linked from the training)
 team-mission.html     Team mission: shared table (laptop) and clue cards (phone, ?s=<token>)
 content/              What participants see (see "Edit content")
 css/base.css          Design tokens, typography, layout, header/footer
 css/components.css    Buttons, cards, tags, stats, meters, keyring, form controls
 css/views.css         Start, surveys, modules, mission, team mission step, defense, result
 css/team.css          Team mission page (table and phone)
+css/editor.css        Module editor
 js/core/util.js       App namespace, DOM helpers, toast
 js/core/icons.js      Inline SVG icons (Lucide subset, ISC licence)
 js/core/state.js      Run state (localStorage), points and keys
@@ -115,10 +165,15 @@ js/views/*.js         One file per screen (+ widgets.js for shared pieces)
 js/export.js          CSV export
 js/demo.js            Demo mode toolbar (only with ?demo)
 js/main.js            Navigation (App.go) and start-up
+js/core/preview.js    Preview of unpublished editor changes (index.html?preview)
+js/modfile.js         Reads and writes content/modules.js (editor and tests)
+js/editor.js          Module editor: forms, checks, preview, publish via the GitHub API
 js/team-page.js       Team mission page (table + phone view)
 js/vendor/qrcode.js   QR code generator (MIT)
 tools/                merge_results.py – merges the CSV exports
 tests/e2e.js          Browser test of a complete run
+tests/editor.js       Browser test of the module editor (with a simulated GitHub)
+tests/serve.js        Local file server for the tests (127.0.0.1 only)
 media/                Expert videos
 ```
 
@@ -131,8 +186,7 @@ The browser test plays a complete run in headless Chrome and checks the gates, t
 
 ```
 npm install                  # once – installs puppeteer-core (uses your installed Chrome)
-python3 -m http.server 8000  # in a second terminal
-npm test
+npm test                     # serves the folder itself and runs tests/e2e.js and tests/editor.js
 ```
 
 ## Measuring the effect (pre / post)

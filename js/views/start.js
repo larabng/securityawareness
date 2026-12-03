@@ -7,7 +7,7 @@
 
   var STEPS = [
     ["clipboard-list", "Pre-survey", "Your starting point – no solutions are shown."],
-    ["terminal", "Modules", "Expert video, hacker mission and reveal. Each earns a key – all five open the company gate."],
+    ["terminal", "Modules", "Expert video, hacker mission and reveal. Each earns a key – the keys open the company gate."],
     ["users", "Team mission", "In the workshop: 2–6 people combine their clues to stop a live attack together."],
     ["shield-check", "Defense level", "The roles flip: spot the attacks in an inbox and build a streak."],
     ["clipboard-check", "Final survey", "New situations, the same questions – then your evaluation."]
@@ -51,7 +51,7 @@
           '<p class="lead">' + C.config.subtitle + '. For a moment you step into the role of an attacker – not to attack, ' +
             'but to <b>see through</b> attacks and then fend them off as an employee.</p>' +
           '<blockquote class="quote">“Whoever thinks like an attacker makes safer decisions every day.”</blockquote>' +
-          '<div class="chips">' + C.modules.map(function (m) {
+          '<div class="chips">' + App.MODULES.map(function (m) {
             return '<span class="chip">' + icon(m.icon) + m.title + '</span>';
           }).join("") + '</div>' +
         '</div>' +
